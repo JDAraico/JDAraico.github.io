@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f3a8cf" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reino de Madie" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>El Reino de Madie: Sol en busca de su Luna</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Juego El Reino de Madie"></canvas>
+
+    <div id="hud" hidden>
+      <div id="quest-panel">
+        <div class="quest-title">♛ El Reino de Madie</div>
+        <div id="progress-text">0 de 4 estrellas</div>
+        <div id="star-dots" aria-label="Progreso"></div>
+      </div>
+      <div id="top-actions">
+        <button id="sound-btn" class="icon-btn" title="Activar o silenciar música">♫</button>
+        <button id="fullscreen-btn" class="icon-btn" title="Pantalla completa">⛶</button>
+      </div>
+      <div id="interaction-prompt">Pulsa E para leer la estrella</div>
+    </div>
+
+    <section id="start-screen" class="screen">
+      <div class="title-card">
+        <div class="logo-pair" aria-hidden="true">
+          <img class="logo-avatar logo-madie" src="assets/madie_portrait.png" alt="" />
+          <div class="logo-heart">♥</div>
+          <img class="logo-avatar logo-jd" src="assets/jd_portrait.png" alt="" />
+        </div>
+        <div class="kingdom-label">♛ EL REINO DE MADIE ♛</div>
+        <h1 id="title-text">Sol en busca de su Luna</h1>
+        <p id="subtitle-text" class="subtitle"></p>
+        <p id="intro-text" class="intro"></p>
+        <button id="start-btn" class="primary-btn">Comenzar el viaje</button>
+        <button id="reset-btn" class="secondary-btn" hidden>Reiniciar historia</button>
+        <div class="controls-line"><kbd>WASD</kbd> o <kbd>↑ ↓ ← →</kbd> para caminar &nbsp;·&nbsp; <kbd>E</kbd> para interactuar</div>
+        <div id="iphone-install-hint" class="iphone-install-hint" hidden>
+          <strong>Para guardarlo como app en tu iPhone:</strong> toca <span class="share-symbol">↥</span> Compartir y luego <em>“Añadir a pantalla de inicio”</em>.
+        </div>
+      </div>
+    </section>
+
+    <div id="story-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <article class="story-card">
+        <div class="story-star">★</div>
+        <div id="story-number" class="story-number">1</div>
+        <h2 id="story-title"></h2>
+        <div id="story-date" class="story-date"></div>
+        <p id="story-message" class="story-message"></p>
+        <button id="story-close" class="primary-btn">Guardar esta estrella</button>
+      </article>
+    </div>
+
+    <section id="ending-screen" class="screen hidden">
+      <div class="ending-card">
+        <div class="eclipse-stage">
+          <img class="final-eclipse-image" src="assets/final_eclipse_image.png" alt="Madie y Juandi unidos en un eclipse" />
+        </div>
+        <h2 id="ending-title"></h2>
+        <p id="ending-message" class="ending-message"></p>
+        <div id="ending-signature" class="ending-signature"></div>
+        <button id="ending-restart" class="primary-btn">Volver a recorrer nuestro reino</button>
+      </div>
+    </section>
+
+    <div id="mobile-controls" aria-hidden="true">
+      <div class="dpad">
+        <button class="touch-btn touch-up" data-key="ArrowUp">▲</button>
+        <button class="touch-btn touch-left" data-key="ArrowLeft">◀</button>
+        <button class="touch-btn touch-right" data-key="ArrowRight">▶</button>
+        <button class="touch-btn touch-down" data-key="ArrowDown">▼</button>
+      </div>
+      <button id="touch-action" class="touch-btn"><span>E</span><small>Interactuar</small></button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="game.js"></script>
+  <script>
+    (() => {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const hint = document.getElementById('iphone-install-hint');
+      if (hint && isIOS && !standalone) hint.hidden = false;
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+      }
+      document.addEventListener('contextmenu', e => {
+        if (e.target.closest('#game-shell')) e.preventDefault();
+      });
+    })();
+  </script>
+</body>
+</html>
